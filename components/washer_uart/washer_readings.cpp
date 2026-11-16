@@ -129,8 +129,10 @@ const char *cycle_stage(const WasherStatus &status) {
   if (step == 0) return "Запуск";
   switch (status.program_code) {
     case 0x01:
-      if (step == 10 || step == 12) return "Налив";
-      if (step == 13) return "Стирка";
+      if (step == 7) return "Сухая оценка загрузки и баланса";
+      if (in_range(step, 10, 12)) return "Налив";
+      if (step == 13) return "Налив и стирка";
+      if (step == 14 || step == 15) return "Стирка";
       break;
     case 0x03:
       if (step == 1) return "Налив";
@@ -164,9 +166,18 @@ const char *cycle_stage(const WasherStatus &status) {
       if (step == 19) return "Завершение";
       break;
     case 0x0A:
-      if (step == 2) return "После слива";
+      if (step == 1) return "Балансировка и отжим";
+      if (step == 2) return "Остановка после отжима";
       if (step == 3) return "Медленное вращение";
       if (step == 5) return "Завершение";
+      break;
+    case 0x17:
+      if (step == 3) return "Прогрев сушки";
+      if (step == 4) return "Балансировка и отжим";
+      if (step == 5) return "Остановка после отжима";
+      if (step == 6) return "Переход к сушке";
+      if (step == 7) return "Сушка";
+      if (step == 8) return "Завершение сушки";
       break;
     case 0x35:
       if (step == 4) return "Налив";
