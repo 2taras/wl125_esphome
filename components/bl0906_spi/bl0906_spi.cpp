@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 
 #include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
@@ -361,14 +362,14 @@ void BL0906SPI::set_waveform_channel(uint8_t channel) {
 std::string BL0906SPI::format_waveform_(
     float period_ms, const std::array<double, BL0906_WAVEFORM_POINTS> &values,
     uint8_t decimals) const {
-  std::string output = str_sprintf("%.3f|", period_ms);
+  char formatted[384];
+  std::snprintf(formatted, sizeof(formatted), "%.3f|", period_ms);
+  std::string output = formatted;
   for (size_t index = 0; index < values.size(); index++) {
     if (index != 0)
       output.push_back(',');
-    if (decimals == 3)
-      output += str_sprintf("%.3f", values[index]);
-    else
-      output += str_sprintf("%.1f", values[index]);
+    std::snprintf(formatted, sizeof(formatted), decimals == 3 ? "%.3f" : "%.1f", values[index]);
+    output += formatted;
   }
   return output;
 }
@@ -543,9 +544,10 @@ void BL0906SPI::capture_waveform() {
         present ? power_states[period_index] : "0|");
   }
   if (this->waveform_capture_id_sensor_ != nullptr) {
-    this->waveform_capture_id_sensor_->publish_state(
-        str_sprintf("%lu-%lu", static_cast<unsigned long>(millis()),
-                    static_cast<unsigned long>(++this->waveform_capture_sequence_)));
+    char capture_id[48];
+    std::snprintf(capture_id, sizeof(capture_id), "%lu-%lu", static_cast<unsigned long>(millis()),
+                  static_cast<unsigned long>(++this->waveform_capture_sequence_));
+    this->waveform_capture_id_sensor_->publish_state(capture_id);
   }
   ESP_LOGI(TAG, "Captured %u complete waveform periods for channel %u",
            static_cast<unsigned>(best_length), static_cast<unsigned>(this->waveform_channel_ + 1));
